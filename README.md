@@ -40,7 +40,7 @@ discord-phoenix-lite/
 
 ### 1. Clone the project
 ```bash
-git clone https://github.com/USERNAME/discord-phoenix-lite.git
+git clone https://github.com/sdqfrmnsyh/discord-phoenix-lite.git
 cd discord-phoenix-lite
 ```
 
