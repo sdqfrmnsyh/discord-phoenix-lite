@@ -1,0 +1,19 @@
+# Binaries
+*.so
+*.o
+*.bak
+crash-stub
+inject.so
+
+# Backup directories
+phoenix-lite-backup-*/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
