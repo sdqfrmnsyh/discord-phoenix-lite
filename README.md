@@ -1,107 +1,107 @@
 # Discord Phoenix Lite
 
-Project untuk membuat Discord Phoenix (client desktop baru Discord berbasis Rust) lebih ringan dengan mematikan fitur minor yang tidak penting dan memblokir telemetry.
+Project to make Discord Phoenix (Discord's new desktop client based on Rust) lighter by disabling minor unimportant features and blocking telemetry.
 
-**PENTING:** Project ini hanya berisi **skrip dan source code modifikasi**. Kamu harus menjalankannya pada installation Discord Phoenix milik sendiri. Jangan mendistribusikan binary Discord yang sudah dimodifikasi (melanggar hak cipta dan Discord Terms of Service).
+**IMPORTANT:** This project only contains **scripts and source code for modifications**. You must run them on your own Discord Phoenix installation. Do not distribute modified Discord binaries (violates copyright and Discord Terms of Service).
 
-## Apa yang diubah
+## What is modified
 
-| Modifikasi | File yang terpengaruh | Hemat | Risiko |
-|------------|----------------------|-------|--------|
-| Telemetry off (binary patch) | `bin/discord-phoenix` | — | Sedang (integrity check) |
-| LD_PRELOAD inject telemetry blocker | `src/inject.c` → `inject.so` | — | Sedang |
-| Krisp noise suppression dihapus | `lib/discord-phoenix/krisp-*.kef` | ~27 MB | Rendah (fitur Krisp mati) |
-| Locale yang tidak digunakan dihapus | `modules/.../locales/*.pak` | Variabel | Hanya bahasa sistem + en-US yang dipertahankan |
-| Crash handler → stub | `lib/discord-phoenix/discord-desktop-crash-handler` | ~7.8 MB | Sedang (tidak ada crash report) |
+| Modification | Affected file | Saved | Risk |
+|--------------|--------------|-------|------|
+| Telemetry off (binary patch) | `bin/discord-phoenix` | — | Medium (integrity check) |
+| LD_PRELOAD inject telemetry blocker | `src/inject.c` → `inject.so` | — | Medium |
+| Krisp noise suppression removed | `lib/discord-phoenix/krisp-*.kef` | ~27 MB | Low (Krisp feature disabled) |
+| Unused locales removed | `modules/.../locales/*.pak` | Variable | Low (system language + en-US kept) |
+| Crash handler → stub | `lib/discord-phoenix/discord-desktop-crash-handler` | ~7.8 MB | Medium (no crash report) |
 
-**Total hemat disk:** ~35 MB + kurangi beban jaringan/CPU dari telemetry.
+**Total disk saved:** ~35 MB + reduced network/CPU load from telemetry.
 
-## Struktur project
+## Project structure
 
 ```
 discord-phoenix-lite/
-├── README.md              # Panduan penggunaan (file ini)
-├── LICENSE                # Lisensi MIT
-├── .gitignore             # File yang diabaikan git
-├── install.sh             # All-in-one installer (multi-variant, di root)
+├── README.md              # This guide
+├── LICENSE                # MIT License
+├── .gitignore             # Git ignore rules
+├── install.sh             # All-in-one installer (multi-variant, root)
 ├── scripts/
-│   ├── apply.sh           # Terapkan modifikasi langkah demi langkah
-│   └── revert.sh          # Kembalikan ke asli dari backup
+│   ├── apply.sh           # Apply modifications step by step
+│   └── revert.sh          # Restore originals from backup
 ├── src/
-│   ├── inject.c           # Source LD_PRELOAD untuk blokir telemetry
-│   └── crash-stub.c       # Source crash handler stub (772 KB, exit(0))
+│   ├── inject.c           # LD_PRELOAD source for telemetry blocking
+│   └── crash-stub.c       # Crash handler stub source
 ├── configs/
-│   └── settings.json      # Contoh settings.json dioptimasi
+│   └── settings.json      # Optimized settings
 └── docs/
-    └── MODIFICATIONS.md   # Detail teknis setiap modifikasi
+    └── MODIFICATIONS.md   # Technical details of each modification
 ```
 
-## Cara pakai
+## How to use
 
-### 1. Clone project
+### 1. Clone the project
 ```bash
 git clone https://github.com/USERNAME/discord-phoenix-lite.git
 cd discord-phoenix-lite
 ```
 
-### 2. Jalankan installer
+### 2. Run the installer
 ```bash
 chmod +x install.sh
 ./install.sh
 ```
 
-Installer akan otomatis mendeteksi variant Discord yang terpasang di `~/.config/`:
+The installer will automatically detect which Discord variants are installed in `~/.config/`:
 - `discord`        → `~/.config/discord/`
 - `discordcanary`  → `~/.config/discordcanary/`
 - `discordptb`     → `~/.config/discordptb/`
 
-Setiap variant akan:
-- Dibuat backup file asli
-- Binary `discord-phoenix` di-patch (telemetry off)
-- `inject.so` ditempatkan di root folder config
-- Krisp `.kef` dihapus (~27 MB)
-- Locale yang tidak digunakan dihapus (hanya bahasa sistem + en-US yang dipertahankan)
-- Crash handler diganti stub (~7.8 MB)
-- Wrapper dibuat di `~/.local/bin/`
+Each variant will:
+- Backup original files
+- Patch `discord-phoenix` binary (telemetry off)
+- Place `inject.so` at config folder root
+- Remove Krisp `.kef` (~27 MB)
+- Remove unused locales (only system language + en-US kept)
+- Replace crash handler with stub (~7.8 MB)
+- Create wrapper in `~/.local/bin/`
 
-### Deteksi Bahasa Sistem
-Installer secara otomatis mendeteksi bahasa sistem dari variabel `$LANG`. Hanya file locale untuk bahasa sistem dan `en-US` (fallback) yang dipertahankan. Semua bahasa lain akan dihapus untuk menghemat ruang disk.
+### System Language Detection
+The installer automatically detects system language from the `$LANG` variable. Only locale files for the system language and `en-US` (fallback) are kept. All other languages are removed to save disk space.
 
-Contoh:
-- Sistem berbahasa Indonesia (`id_ID.UTF-8`) → dipertahankan `id.pak` + `en-US.pak`
-- Sistem berbahasa Jepang (`ja_JP.UTF-8`) → dipertahankan `ja.pak` + `en-US.pak`
-- Sistem berbahasa Inggris (`en_US.UTF-8`) → dipertahankan `en-US.pak`
+Examples:
+- System language Indonesian (`id_ID.UTF-8`) → keeps `id.pak` + `en-US.pak`
+- System language Japanese (`ja_JP.UTF-8`) → keeps `ja.pak` + `en-US.pak`
+- System language English (`en_US.UTF-8`) → keeps `en-US.pak`
 
-### 3. Jalankan Discord Phoenix
+### 3. Run Discord Phoenix
 
-Setelah instalasi, wrapper akan tersedia di `~/.local/bin/`:
+After installation, wrappers will be available in `~/.local/bin/`:
 
 ```bash
-discord-canary   # jika kamu pakai Discord Canary
-discord-ptb      # jika kamu pakai Discord PTB
-discord          # jika kamu pakai Discord Stable
+discord-canary   # if you use Discord Canary
+discord-ptb      # if you use Discord PTB
+discord          # if you use Discord Stable
 ```
 
-Setiap wrapper otomatis mencari direktori `phoenix-[0-9]*` terbaru dan menyetel `LD_PRELOAD` ke `inject.so`, sehingga telemetry diblokir saat Discord berjalan. Wrapper kompatibel setelah Discord update (deteksi versi secara dinamis).
+Each wrapper automatically searches for the latest `phoenix-[0-9]*` directory and sets `LD_PRELOAD` to `inject.so`, so telemetry is blocked when Discord runs. Wrappers are compatible after Discord updates (dynamic version detection).
 
-Atau jalankan langsung via terminal:
+Or run directly via terminal:
 ```bash
 LD_PRELOAD="$HOME/.config/discordcanary/inject.so" \
   /home/modz/.config/discordcanary/phoenix-2.0.101406/bin/discord-phoenix
 ```
 
-### 4. Kembalikan ke asli (jika error)
+### 4. Restore originals (if error)
 ```bash
 ./scripts/revert.sh
 ```
 
-## Peringatan
+## Warning
 
-- Setiap kali Discord update, binary akan ditimpa dan modifikasi hilang. Harus diulang setelah update.
-- Modifikasi binary melanggar Discord Terms of Service. Gunakan dengan risiko sendiri.
-- Jika Discord gagal mulai setelah modifikasi, jalankan `./scripts/revert.sh` untuk mengembalikan backup.
-- Project ini menggunakan **akun dump** direkomendasikan untuk menghindari risiko akun utama.
+- Each Discord update will overwrite the binary, modifications must be reapplied.
+- Modifying the binary violates Discord Terms of Service. Use at your own risk.
+- If Discord fails to start after modification, run `./scripts/revert.sh` to restore backups.
+- Using a **dump account** is recommended to reduce risk to your main account.
 
-## Lisensi
+## License
 
 MIT License
